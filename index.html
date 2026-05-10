@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Application Security and Vulnerability Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="auth-view" class="auth-view">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <defs>
+          <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#0f766e;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#14b8a6;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="36" height="36" rx="8" fill="url(#logoGradient)" opacity="0.1" stroke="url(#logoGradient)" stroke-width="1.5"/>
+        <path d="M16 20L24 26L32 20" stroke="url(#logoGradient)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="16" r="2.5" fill="url(#logoGradient)"/>
+        <circle cx="16" cy="28" r="2" fill="url(#logoGradient)"/>
+        <circle cx="32" cy="28" r="2" fill="url(#logoGradient)"/>
+      </svg>
+      <div class="auth-logo-text">
+        <div class="logo">IDPS</div>
+        <div class="subtitle">Security Suite</div>
+      </div>
+    </div>
+
+    <div id="signin-panel" class="auth-panel">
+      <h1>Web Application Security and Vulnerability Management</h1>
+      <p>Sign in to open Web App Demo</p>
+      <div id="signin-error" class="error-message hidden"></div>
+      <form id="signin-form" onsubmit="handleSignin(event)">
+        <div class="form-row">
+          <label for="signin-email">Email</label>
+          <input id="signin-email" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-row">
+          <label for="signin-password">Password</label>
+          <input id="signin-password" type="password" placeholder="••••••••" minlength="6" required>
+        </div>
+        <button class="btn-primary btn-full" type="submit">Sign In</button>
+      </form>
+      <div class="signup-footer">
+        <span>New here?</span>
+        <button type="button" class="btn-link" onclick="switchAuth('signup')">Sign Up</button>
+      </div>
+    </div>
+
+    <div id="signup-panel" class="auth-panel hidden">
+      <h1>Create your account</h1>
+      <p>Sign up to access the Web App Demo and Dashboard.</p>
+      <div id="signup-error" class="error-message hidden"></div>
+      <form id="signup-form" onsubmit="handleSignup(event)">
+        <div class="form-row">
+          <label for="signup-name">Full Name</label>
+          <input id="signup-name" type="text" placeholder="e.g. Jane Doe" required>
+        </div>
+        <div class="form-row">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-row">
+          <label for="signup-password">Password</label>
+          <input id="signup-password" type="password" placeholder="••••••••" minlength="6" required>
+        </div>
+        <div class="form-row">
+          <label for="signup-confirm">Confirm Password</label>
+          <input id="signup-confirm" type="password" placeholder="••••••••" minlength="6" required>
+        </div>
+        <button class="btn-primary btn-full" type="submit">Create Account</button>
+      </form>
+      <div class="signup-footer">
+        <span>Already have an account?</span>
+        <button type="button" class="btn-link" onclick="switchAuth('signin')">Sign In</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dashboard-view" class="dashboard-view hidden">
+<header class="hdr">
+<!-- ═══════════════════════════════════════════════════════════ HEADER -->
+  <div class="hdr-left">
+    <div class="hdr-logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" stroke="#00ffe1" stroke-width="1.5" fill="none"/>
+        <polygon points="14,7 21,11 21,17 14,21 7,17 7,11" stroke="#00ffe1" stroke-width="1" fill="rgba(0,255,225,0.08)"/>
+        <circle cx="14" cy="14" r="2.5" fill="#00ffe1"/>
+      </svg>
+      <span class="hdr-title">IDPS<span class="hdr-ver">v2.4</span></span>
+    </div>
+    <span class="hdr-sub">Intrusion Detection &amp; Prevention System</span>
+  </div>
+  <div class="hdr-center">
+    <div class="ticker" id="ticker">SYSTEM ONLINE — MONITORING ALL CHANNELS</div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-user" id="hdr-user">Guest</div>
+    <div class="hdr-stat"><span class="dot dot-green"></span><span id="sys-mode">AUTO SCAN</span></div>
+    <div class="hdr-clock" id="hdr-clock">00:00:00</div>
+    <button class="btn-logout" type="button" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════ METRICS BAR -->
+<div class="metrics-bar">
+  <div class="metric-card total" id="mc-total">
+    <div class="mc-icon">⬡</div>
+    <div class="mc-body">
+      <div class="mc-val" id="m-total">0</div>
+      <div class="mc-lbl">Total Requests</div>
+    </div>
+    <div class="mc-spark" id="sp-total"></div>
+  </div>
+  <div class="metric-card danger" id="mc-attacks">
+    <div class="mc-icon">⚠</div>
+    <div class="mc-body">
+      <div class="mc-val" id="m-attacks">0</div>
+      <div class="mc-lbl">Attacks Detected</div>
+    </div>
+    <div class="mc-spark" id="sp-attacks"></div>
+  </div>
+  <div class="metric-card warn" id="mc-blocked">
+    <div class="mc-icon">⊘</div>
+    <div class="mc-body">
+      <div class="mc-val" id="m-blocked">0</div>
+      <div class="mc-lbl">Requests Blocked</div>
+    </div>
+    <div class="mc-spark" id="sp-blocked"></div>
+  </div>
+  <div class="metric-card info" id="mc-threats">
+    <div class="mc-icon">◈</div>
+    <div class="mc-body">
+      <div class="mc-val" id="m-threats">0</div>
+      <div class="mc-lbl">Active Threats</div>
+    </div>
+    <div class="mc-spark" id="sp-threats"></div>
+  </div>
+  <div class="metric-card purple" id="mc-ips">
+    <div class="mc-icon">⬢</div>
+    <div class="mc-body">
+      <div class="mc-val" id="m-ips">0</div>
+      <div class="mc-lbl">Blacklisted IPs</div>
+    </div>
+    <div class="mc-spark" id="sp-ips"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ MAIN GRID -->
+<div class="main-grid">
+
+  <!-- ── LEFT COLUMN ── -->
+  <div class="col-left">
+
+    <!-- Simulator Panel -->
+    <section class="panel panel-sim">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="panel-icon">▶</span> Request Simulator</div>
+        <div class="panel-controls">
+          <button class="ctrl-btn btn-toggle" id="toggle-btn" onclick="toggleAuto()">
+            <span class="btn-dot dot-green"></span>Auto Scan
+          </button>
+          <button class="ctrl-btn btn-export" onclick="exportLogs()">⬇ Export</button>
+          <button class="ctrl-btn btn-clear" onclick="clearAll()">✕ Reset</button>
+        </div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-field">
+          <label class="field-label">PAYLOAD</label>
+          <input type="text" id="sim-input" class="sim-input" placeholder="Enter request payload, URL, or query string..." autocomplete="off">
+        </div>
+        <div class="sim-row">
+          <div class="sim-field flex-1">
+            <label class="field-label">SOURCE IP</label>
+            <input type="text" id="sim-ip" class="sim-input" placeholder="Auto-generate">
+          </div>
+          <div class="sim-field w140">
+            <label class="field-label">METHOD</label>
+            <select id="sim-method" class="sim-select">
+              <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+            </select>
+          </div>
+          <div class="sim-field w120">
+            <label class="field-label">ENDPOINT</label>
+            <input type="text" id="sim-endpoint" class="sim-input" placeholder="/api/v1">
+          </div>
+        </div>
+        <div class="sim-actions">
+          <button class="btn-primary" onclick="sendManual()">
+            <svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 1l12 6L1 13V8l8-1-8-1V1z" fill="currentColor"/></svg>
+            Send Request
+          </button>
+          <div class="quick-attacks">
+            <span class="qa-label">Quick inject:</span>
+            <button class="qa-btn" onclick="injectPayload(`' OR 1=1--`)">SQL</button>
+            <button class="qa-btn" onclick="injectPayload(`&lt;script&gt;alert(1)&lt;/script&gt;`)">XSS</button>
+            <button class="qa-btn" onclick="injectPayload(`../../etc/passwd`)">PATH</button>
+            <button class="qa-btn" onclick="injectPayload(`; cat /etc/shadow`)">CMD</button>
+            <button class="qa-btn" onclick="floodRequest()">FLOOD</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detection Log -->
+    <section class="panel panel-log">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="panel-icon">◉</span> Live Detection Log</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all" onclick="setFilter(this,'all')">ALL</button>
+            <button class="filter-btn" data-filter="attack" onclick="setFilter(this,'attack')">ATTACKS</button>
+            <button class="filter-btn" data-filter="safe" onclick="setFilter(this,'safe')">SAFE</button>
+          </div>
+          <span class="badge-count" id="log-count">0</span>
+        </div>
+      </div>
+      <div class="log-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>TIME</th>
+              <th>IP ADDRESS</th>
+              <th>METHOD</th>
+              <th>PAYLOAD</th>
+              <th>ATTACK TYPE</th>
+              <th>SEVERITY</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+        <div class="log-empty" id="log-empty">
+          <div class="empty-icon">◈</div>
+          <div>Awaiting incoming requests...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart -->
+    <section class="panel panel-chart">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="panel-icon">▣</span> Attack Frequency — Real-time</div>
+        <div class="chart-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#ff3b5c"></span>Attacks</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#00ffe1"></span>Safe</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="freq-chart"></canvas>
+        <div class="chart-labels" id="chart-labels"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ── RIGHT COLUMN ── -->
+  <div class="col-right">
+
+    <!-- Threat Feed -->
+    <section class="panel panel-feed">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="panel-icon">⚡</span> Threat Feed</div>
+        <span class="live-badge">LIVE</span>
+      </div>
+      <div class="feed-list" id="action-feed">
+        <div class="feed-empty">No threats detected yet</div>
+      </div>
+    </section>
+
+    <!-- Attack Type Breakdown -->
+    <section class="panel panel-breakdown">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="panel-icon">◫</span> Attack Breakdown</div>
+      </div>
+      <div class="breakdown-list" id="breakdown-list">
+        <div class="bd-item" data-type="SQL Injection"><div class="bd-label">SQL Injection</div><div class="bd-bar-wrap"><div class="bd-bar" style="--c:#ff3b5c"></div></div><div class="bd-count">0</div></div>
+        <div class="bd-item" data-type="XSS"><div class="bd-label">XSS</div><div class="bd-bar-wrap"><div class="bd-bar" style="--c:#ffb800"></div></div><div class="bd-count">0</div></div>
+        <div class="bd-item" data-type="Command Injection"><div class="bd-label">Cmd Injection</div><div class="bd-bar-wrap"><div class="bd-bar" style="--c:#ff6b35"></div></div><div class="bd-count">0</div></div>
+        <div class="bd-item" data-type="Path Traversal"><div class="bd-label">Path Traversal</div><div class="bd-bar-wrap"><div class="bd-bar" style="--c:#b388ff"></div></div><div class="bd-count">0</div></div>
+        <div class="bd-item" data-type="Brute Force"><div class="bd-label">Brute Force</div><div class="bd-bar-wrap"><div class="bd-bar" style="--c:#4a9eff"></div></div><div class="bd-count">0</div></div>
+        <div class="bd-item" data-type="DoS / Rate Abuse"><div class="bd-label">DoS / Rate Abuse</div><div class="bd-bar-wrap"><div class="bd-bar" style="--c:#00ffe1"></div></div><div class="bd-count">0</div></div>
+      </div>
+    </section>
+
+    <!-- Blacklisted IPs -->
+    <section class="panel panel-bl">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="panel-icon">⊗</span> Blacklisted IPs</div>
+        <span class="badge-count" id="bl-count">0</span>
+      </div>
+      <div class="bl-list" id="blacklist">
+        <div class="feed-empty">No IPs blacklisted</div>
+      </div>
+    </section>
+
+    <!-- Mitigation Guide -->
+    <section class="panel panel-mit">
+      <div class="panel-hdr">
+        <div class="panel-title"><span class="panel-icon">◧</span> Mitigation Guide</div>
+      </div>
+      <div class="mit-list">
+        <div class="mit-item"><div class="mit-badge" style="--c:#ff3b5c">SQL</div><div class="mit-text">Use parameterized queries &amp; prepared statements. Never concatenate user input into SQL.</div></div>
+        <div class="mit-item"><div class="mit-badge" style="--c:#ffb800">XSS</div><div class="mit-text">Escape HTML output. Set Content-Security-Policy. Use DOMPurify for user content.</div></div>
+        <div class="mit-item"><div class="mit-badge" style="--c:#ff6b35">CMD</div><div class="mit-text">Avoid shell execution. Whitelist allowed commands. Use language-level APIs instead.</div></div>
+        <div class="mit-item"><div class="mit-badge" style="--c:#b388ff">PATH</div><div class="mit-text">Canonicalize all paths. Reject traversal sequences. Restrict to allowed directories.</div></div>
+        <div class="mit-item"><div class="mit-badge" style="--c:#4a9eff">BRUTE</div><div class="mit-text">Implement account lockout, CAPTCHA &amp; exponential backoff on failed logins.</div></div>
+        <div class="mit-item"><div class="mit-badge" style="--c:#00ffe1">DoS</div><div class="mit-text">Apply rate limiting per IP. Use WAF, CDN edge rules &amp; connection throttling.</div></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ ALERT TOAST -->
+<div id="toast" class="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
